@@ -1,4 +1,4 @@
-ByteBlog MCA Clean Connected Version
+ByteBlog 
 
 Setup:
 1. Copy byteblog_project folder to C:\xampp\htdocs\
