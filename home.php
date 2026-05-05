@@ -1,0 +1,18 @@
+<?php include 'components/connect.php'; session_start(); $user_id = $_SESSION['user_id'] ?? ''; include 'components/like_post.php'; ?>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Home page</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"><link rel="stylesheet" href="./css/style.css"></head><body>
+<?php include 'components/user_header.php'; ?>
+<?php if(isset($_SESSION['admin_id']) && $_SESSION['admin_id'] != ''){ ?>
+<section style="padding-top:1rem;padding-bottom:0;">
+   <div class="empty" style="text-align:left;">
+      <b>Admin mode active:</b> You are viewing the public site. <a href="admin/dashboard.php" class="inline-btn" style="margin-left:.5rem;">go to dashboard</a>
+   </div>
+</section>
+<?php } ?>
+<section class="home-grid"><div class="box-container">
+<div class="box"><?php $fetch_profile=null; if($user_id){ $p=$conn->prepare("SELECT * FROM users WHERE id=?"); $p->execute([$user_id]); $fetch_profile=$p->fetch(PDO::FETCH_ASSOC); } if($fetch_profile){ $c=$conn->prepare("SELECT * FROM comments WHERE user_id=?"); $c->execute([$user_id]); $l=$conn->prepare("SELECT * FROM likes WHERE user_id=?"); $l->execute([$user_id]); $my=$conn->prepare("SELECT * FROM blog WHERE user_id=?"); $my->execute([$user_id]); ?>
+<p>welcome <span><?= htmlspecialchars($fetch_profile['name']); ?></span></p><p>total comments : <span><?= $c->rowCount(); ?></span></p><p>posts liked : <span><?= $l->rowCount(); ?></span></p><p>my posts : <span><?= $my->rowCount(); ?></span></p><a href="profile.php?user_id=<?= $user_id; ?>" class="btn">view profile</a><div class="flex-btn"><a href="create_post.php" class="option-btn">create post</a><a href="my_posts.php" class="option-btn">my posts</a><a href="user_likes.php" class="option-btn">likes</a><a href="user_comments.php" class="option-btn">comments</a></div><?php }else{ ?><p class="name">login or register!</p><div class="flex-btn"><a href="login.php" class="option-btn">login</a><a href="register.php" class="option-btn">register</a></div><?php } ?></div>
+<div class="box"><p>Categories</p><div class="flex-box"><?php foreach(['nature','education','business','travel','news','gaming','sports','design','fashion','personal'] as $cat){ echo '<a href="category.php?category='.$cat.'" class="links">'.$cat.'</a>'; } ?><a href="all_category.php" class="btn">view all</a></div></div>
+<div class="box"><p>Authors</p><div class="flex-box"><?php $a=$conn->prepare("SELECT DISTINCT name,user_id FROM blog WHERE status='active' LIMIT 10"); $a->execute(); if($a->rowCount()>0){ while($r=$a->fetch(PDO::FETCH_ASSOC)){ echo '<a href="profile.php?user_id='.(int)$r['user_id'].'" class="links">'.htmlspecialchars($r['name']).'</a>'; }} else echo '<p class="empty">no authors found!</p>'; ?><a href="authors.php" class="btn">view all</a></div></div>
+</div></section>
+<section class="posts-container"><h1 class="heading">latest posts</h1><div class="filter-bar"><a class="inline-btn" href="search.php?sort=latest">latest</a><a class="inline-btn" href="search.php?sort=likes">most liked</a><a class="inline-btn" href="search.php?sort=comments">most commented</a></div><div class="box-container"><?php $select_posts=$conn->prepare("SELECT * FROM blog WHERE status='active' ORDER BY id DESC LIMIT 6"); $select_posts->execute(); include 'components/post_loop.php'; ?></div><div class="more-btn"><a href="posts.php" class="inline-btn">view all posts</a></div></section>
+<?php include 'components/footer.php'; ?><script src="js/script.js"></script></body></html>

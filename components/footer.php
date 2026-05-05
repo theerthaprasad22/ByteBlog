@@ -1,0 +1,1 @@
+<footer class="footer">&copy; <?= date('Y'); ?> ByteBlog | Online Blogging Management System</footer>
